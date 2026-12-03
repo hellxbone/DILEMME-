@@ -35,3 +35,9 @@ Node.js 24 recommandé. `npm ci`, puis `npm run dev`. Les détails de configurat
 
 L’identifiant aléatoire du navigateur sert de clé d’accès. Les groupes ne sont pas synchronisés entre appareils et effacer le stockage local fait perdre l’accès associé. Les liens d’invitation permettent de rejoindre les groupes : ils sont destinés aux copains invités.
 Les votes et noms de groupes ne sont pas inclus dans le dépôt. La publicité n’est pas encore activée.
+
+## Notifications
+
+Rappel Web Push à 12 h (Europe/Paris), uniquement pour les appareils qui ont accepté les notifications. Service worker, abonnement/désabonnement et envoi chiffré VAPID. La tâche quotidienne liée à Sites appelle le point d’envoi serveur protégé `/api/reminders`. Les clefs VAPID et d’autorisation sont configurées dans les variables secrètes de l’hébergement, jamais dans le dépôt.
+
+Tests : `node scripts/tests/notifications.cjs`.
