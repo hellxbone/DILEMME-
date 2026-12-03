@@ -2,7 +2,7 @@
 
 Deux choix. Tu dois trancher.
 
-Application mobile web : une seule question quotidienne commune à tous, renouvelée à minuit (Europe/Paris).
+Application mobile web : une question publique et un dilemme quotidien indépendant par groupe, renouvelée à minuit (Europe/Paris).
 
 ## Application en ligne
 
@@ -10,11 +10,14 @@ https://hellxbone.github.io/DILEMME-/
 
 ## Fonctions
 
-- 90 dilemmes dans le catalogue et un vote par jour par identifiant de navigateur.
+- 2 000 dilemmes distincts ; un vote public par jour et un vote indépendant par groupe et par jour.
 - Résultats réels après le vote et compte à rebours jusqu’au lendemain.
 - Groupes nommés, pseudos et liens d’invitation.
 - Invitation par SMS préparé dans la messagerie du téléphone ; envoi confirmé par l’utilisateur.
-- Comparaison des réponses du groupe après son propre vote.
+- Questions de groupe attribuées côté serveur, persistantes au rechargement, sans répétition dans le groupe et distinctes entre groupes le même jour.
+- Comparaison des réponses du groupe après son propre vote dans ce groupe.
+- Si tous les inédits sont épuisés, une erreur explicite remplace le recyclage d’une ancienne question.
+- Catalogue reproductible : `node scripts/build-catalogue.mjs` ; 90 anciens identifiants conservés, puis paires uniques de choix rédigés dans 20 thèmes.
 - Historique et badges sur le navigateur.
 
 ## Technologie
