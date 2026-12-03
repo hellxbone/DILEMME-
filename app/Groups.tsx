@@ -1,10 +1,11 @@
 "use client";
+import {apiFetch,appUrl} from './api-client';
 import {useEffect,useState} from 'react';
 type Group={id:string,name:string,invite?:string,members?:number};
 type Detail={group:Group,day:string,question:string[],members:{nickname:string,self:boolean,voted:boolean,choice:number|null}[],answered:number,counts:number[]|null,hasVoted:boolean};
 export default function Groups({player,onPlay}:{player:string,onPlay:()=>void}){
 const [groups,G]=useState<Group[]>([]),[detail,D]=useState<Detail|null>(null),[view,V]=useState('list'),[name,N]=useState(''),[nickname,P]=useState(''),[token,T]=useState(''),[inviteName,J]=useState(''),[busy,B]=useState(false),[loading,L]=useState(true),[error,E]=useState(''),[message,M]=useState(''),[confirm,C]=useState(false),[joined,K]=useState(false);
-async function request(path='',body?:object){const r=await fetch('/api/groups'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify({...body,player}):undefined,cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Connexion impossible');return d}
+async function request(path='',body?:object){const r=await apiFetch('/api/groups'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify({...body,player}):undefined,cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Connexion impossible');return d}
 async function list(){L(true);E('');try{const d=await request('?player='+encodeURIComponent(player));G(d.groups)}catch(e){E(e instanceof Error?e.message:'Connexion impossible')}finally{L(false)}}
 async function open(id:string,quiet=false){if(!quiet){B(true);E('')}try{const d=await request('?player='+encodeURIComponent(player)+'&group='+encodeURIComponent(id));D(d);V('detail')}catch(e){E(e instanceof Error?e.message:'Connexion impossible')}finally{if(!quiet)B(false)}}
 async function preview(invite:string){B(true);E('');T(invite);V('join');try{const d=await request('?player='+encodeURIComponent(player)+'&invite='+encodeURIComponent(invite));J(d.group.name);K(d.joined)}catch(e){E(e instanceof Error?e.message:'Invitation indisponible')}finally{B(false);L(false)}}
@@ -12,7 +13,7 @@ useEffect(()=>{if(!player)return;try{P(localStorage.getItem('dilemme-nickname')|
 useEffect(()=>{if(view!=='detail'||!detail)return;const id=setInterval(()=>open(detail.group.id,true),30000);const focus=()=>{if(document.visibilityState==='visible')open(detail.group.id,true)};document.addEventListener('visibilitychange',focus);return()=>{clearInterval(id);document.removeEventListener('visibilitychange',focus)}},[view,detail?.group.id]);
 async function submit(action:'create'|'join'){B(true);E('');try{const d=await request('',{action,name,nickname,invite:token});try{localStorage.setItem('dilemme-nickname',nickname.trim())}catch{}if(location.hash)history.replaceState(null,'',location.pathname+location.search);await open(d.group.id);M(action==='create'?'Ton groupe est créé. Invite tes copains !':'Bienvenue dans le groupe !')}catch(e){E(e instanceof Error?e.message:'Connexion impossible')}finally{B(false)}}
 function back(){E('');M('');C(false);V('list');if(location.hash)history.replaceState(null,'',location.pathname+location.search);list()}
-const link=detail?.group.invite?location.origin+'/#join='+detail.group.invite:'';
+const link=detail?.group.invite?appUrl()+'#join='+detail.group.invite:'';
 const text=detail?'Rejoins mon groupe « '+detail.group.name+' » sur DILEMME ⚡ Une question par jour, on compare nos choix ! '+link:'';
 async function copy(){try{await navigator.clipboard.writeText(link);M('Lien d’invitation copié !')}catch{E('La copie automatique est indisponible. Sélectionne le lien ci-dessous.')}}
 async function share(){try{if(navigator.share)await navigator.share({title:'DILEMME · '+detail?.group.name,text});else await copy()}catch{M('Partage annulé.')}}

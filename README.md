@@ -6,7 +6,7 @@ Application mobile web : une seule question quotidienne commune à tous, renouve
 
 ## Application en ligne
 
-https://dilemme-fred.nutmegfoam4.chatgpt.site/
+https://hellxbone.github.io/DILEMME-/
 
 ## Fonctions
 
@@ -20,8 +20,12 @@ https://dilemme-fred.nutmegfoam4.chatgpt.site/
 ## Technologie
 
 React, TypeScript, Vinext et Cloudflare Workers/D1. Les migrations SQL sont dans `drizzle/`.
-Ce projet utilise un serveur et une base de données : GitHub Pages seul ne suffit pas pour le faire fonctionner.
-Le dépôt contient le code ; la version publiée reste hébergée sur Sites.
+L’interface est publiée sur GitHub Pages par `.github/workflows/pages.yml`.
+Les votes, groupes et abonnements push utilisent la base existante via une API HTTPS dédiée. Le serveur autorise uniquement l’origine GitHub Pages prévue ; aucune clef privée n’est publiée.
+
+Construction : `npm ci`, puis `node scripts/build-pages.mjs`. La sortie statique se trouve dans `dist/pages`.
+Dans Settings → Pages, choisir la source GitHub Actions si elle n’est pas encore activée.
+Le stockage navigateur dépend du domaine : sur la nouvelle adresse, il faut réactiver les notifications et rejoindre les groupes existants avec leur invitation.
 
 ## Développement
 
