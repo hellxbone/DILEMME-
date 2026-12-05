@@ -43,6 +43,13 @@
       "when": 1796444655691,
       "tag": "0005_empty_thundra",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796446200013,
+      "tag": "0006_sudden_luke_cage",
+      "breakpoints": true
     }
   ]
 }

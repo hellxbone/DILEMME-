@@ -1,3 +1,3 @@
-import catalogue from '../scripts/catalogue/adult.json';
-// v2 has its own assignment/vote tables. Old answers are never reinterpreted.
+import catalogue from '../scripts/catalogue/everyday.json';
+// v3 has separate history and votes so old answers retain their original meaning.
 export const questions: string[][] = catalogue;

@@ -10,9 +10,9 @@ https://hellxbone.github.io/DILEMME-/
 
 ## Fonctions
 
-- 2 000 dilemmes adultes contextualisés : 20 domaines, 400 situations et cinq décisions différentes par situation. Les alternatives sont écrites pour chaque domaine, sans combinaisons aléatoires de réponses sans rapport.
-- Catalogue v2 : `node scripts/build-catalogue.mjs` produit le fichier complet à partir de la matrice éditoriale ; les anciens textes ne sont plus servis.
-- Attribution aléatoire et persistante par groupe. Les côtés A/B varient aussi, mais restent stables pendant la réponse.
+- 2 000 dilemmes directs sur le quotidien : couple, amis, famille, vacances, repas, logement, argent, téléphone, habitudes et sorties. Les quinze exemples validés sont inclus. Le reste décline 397 dilemmes dans cinq contextes personnels pertinents, sans simulation de métier. Les deux options portent leur contexte : pas de longue situation à lire avant de choisir.
+- Catalogue v3 : `node scripts/build-catalogue.mjs` produit le fichier complet à partir de la matrice éditoriale ; les anciens textes ne sont plus servis.
+- Attribution aléatoire et persistante par groupe, en privilégiant les dilemmes de base encore jamais rencontrés avant leurs variantes. Les côtés A/B varient aussi, mais restent stables pendant la réponse.
 - Historique serveur commun au public et à tous les groupes d'un joueur. Les questions sont réservées pour chaque membre actuel avant une nouvelle attribution. Quitter, recréer ou supprimer un groupe ne supprime pas cette mémoire.
 - Un dilemme commun aux membres d'un groupe. Lorsqu'un nouveau membre connaît déjà la question du jour, elle lui reste masquée ; il pourra participer au prochain inédit commun. Les invitations et la gestion du groupe restent accessibles.
 - Pas de recyclage lorsque les 2 000 questions, ou les inédits communs aux membres, sont épuisés.
