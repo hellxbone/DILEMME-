@@ -1,3 +1,4 @@
+import {participationRewardStatement} from '../../lightning';
 import {env} from 'cloudflare:workers';
 import {questions} from '../../questions';
 import {nextParisMidnight,parisDay} from '../../daily';
@@ -19,6 +20,6 @@ export async function POST(req:Request){try{
  if(!valid(player)||![0,1].includes(choice))return Response.json({error:'Vote invalide'},{status:400,headers});
  const now=new Date(),current=await publicAssignment(player,now);
  if(!current||day!==current.day||questionId!==current.index)return Response.json({error:'Le dilemme a changé. Recharge la question avant de voter.'},{status:409,headers});
- await env.DB!.prepare("INSERT OR IGNORE INTO dilemma_votes_v3(context,day,player,question,choice) VALUES ('public',?,?,?,?)").bind(current.day,player,current.index,canonicalChoice(choice,current.index,current.context)).run();
+ await env.DB!.batch([env.DB!.prepare("INSERT OR IGNORE INTO dilemma_votes_v3(context,day,player,question,choice) VALUES ('public',?,?,?,?)").bind(current.day,player,current.index,canonicalChoice(choice,current.index,current.context)),participationRewardStatement(player,now)]);
  return Response.json(await snapshot(player,now),{headers});
 }catch{return Response.json({error:'Vote non enregistré. Vérifie ta connexion puis réessaie.'},{status:503,headers})}}

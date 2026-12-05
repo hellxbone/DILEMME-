@@ -1,3 +1,4 @@
+import {participationRewardStatement} from '../../lightning';
 import {env} from 'cloudflare:workers';
 import {groupSnapshot,assignment} from '../../group-daily';
 import {canonicalChoice} from '../../question-order';
@@ -20,7 +21,7 @@ if(b.action==='vote'){
  const seen=await env.DB!.prepare('SELECT context FROM dilemma_seen_v3 WHERE player=? AND question=?').bind(b.player,daily.index).first();
  if(seen?.context!==daily.context)return reply({error:'Tu as déjà rencontré ce dilemme dans un autre groupe. Reviens demain.'},409);
  if(b.day!==daily.day||b.questionId!==daily.index)return reply({error:'La question a changé. Actualise le groupe avant de voter.'},409);
- await env.DB!.prepare('INSERT OR IGNORE INTO dilemma_votes_v3(context,day,player,question,choice) VALUES(?,?,?,?,?)').bind(b.group,daily.day,b.player,daily.index,canonicalChoice(b.choice,daily.index,daily.context)).run();
+ await env.DB!.batch([env.DB!.prepare('INSERT OR IGNORE INTO dilemma_votes_v3(context,day,player,question,choice) VALUES(?,?,?,?,?)').bind(b.group,daily.day,b.player,daily.index,canonicalChoice(b.choice,daily.index,daily.context)),participationRewardStatement(b.player,now)]);
  const group=await env.DB!.prepare('SELECT id,name,invite,owner FROM friend_groups WHERE id=?').bind(b.group).first();
  return reply(await groupSnapshot(group as {id:unknown,name:unknown,invite:unknown,owner:unknown},b.player,now));
 }
@@ -32,6 +33,8 @@ if(b.action==='delete'){
  if(!g)return reply({error:'Groupe introuvable'},404);
  if(g.owner!==b.player)return reply({error:'Seul le créateur peut supprimer ce groupe.'},403);
  await env.DB!.batch([
+  env.DB!.prepare('DELETE FROM custom_votes WHERE dilemma_id IN (SELECT id FROM custom_dilemmas WHERE group_id=?) AND EXISTS(SELECT 1 FROM friend_groups WHERE id=? AND owner=?)').bind(b.group,b.group,b.player),
+  env.DB!.prepare('DELETE FROM custom_dilemmas WHERE group_id=? AND EXISTS(SELECT 1 FROM friend_groups WHERE id=? AND owner=?)').bind(b.group,b.group,b.player),
   ...['group_votes','group_questions','group_questions_v3','group_members'].map(table=>env.DB!.prepare(`DELETE FROM ${table} WHERE group_id=? AND EXISTS(SELECT 1 FROM friend_groups WHERE id=? AND owner=?)`).bind(b.group,b.group,b.player)),
   env.DB!.prepare('DELETE FROM dilemma_votes_v3 WHERE context=? AND EXISTS(SELECT 1 FROM friend_groups WHERE id=? AND owner=?)').bind(b.group,b.group,b.player),
   env.DB!.prepare('DELETE FROM friend_groups WHERE id=? AND owner=?').bind(b.group,b.player)

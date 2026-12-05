@@ -53,3 +53,13 @@ Les votes et noms de groupes ne sont pas inclus dans le dépôt. La publicité n
 Rappel Web Push à 12 h (Europe/Paris), uniquement pour les appareils qui ont accepté les notifications. Service worker, abonnement/désabonnement et envoi chiffré VAPID. La tâche quotidienne liée à Sites appelle le point d’envoi serveur protégé `/api/reminders`. Les clefs VAPID et d’autorisation sont configurées dans les variables secrètes de l’hébergement, jamais dans le dépôt.
 
 Tests : `node scripts/tests/notifications.cjs`.
+
+## Éclairs et dilemmes personnalisés
+
+Un vote public, de groupe ou bonus accepté rapporte 1 éclair par joueur et par jour de Paris, tous groupes confondus. Consulter une question ou envoyer un vote invalide ne rapporte rien. Le solde est conservé côté serveur et visible dans l'en-tête et le profil. Le vote déjà effectué aujourd'hui est reconnu à l'ouverture du compteur ; les journées anciennes ne sont pas créditées rétroactivement.
+
+Pour 15 éclairs, tout membre peut publier une question et deux choix dans son groupe. L'aperçu est gratuit et le bouton de publication annonce le coût. C'est un bonus immédiat, indépendant du dilemme quotidien et disponible jusqu'à minuit, heure de Paris. Les résultats restent masqués avant son propre vote.
+
+Le crédit quotidien est unique en base ; publication et débit sont atomiques et les nouvelles tentatives utilisent une clé d'idempotence. Supprimer un groupe efface ses bonus et leurs votes, mais conserve les crédits déjà gagnés et le journal des dépenses. Les éclairs restent associés à l'identifiant du navigateur.
+
+Vérification : `node scripts/tests/lightning.cjs` (gain quotidien, votes invalides, contrôles d'accès, confidentialité, coût de 15, reprises, achats concurrents, expiration et suppression).

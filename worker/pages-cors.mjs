@@ -1,6 +1,6 @@
 // Only the public GitHub Pages interface may call these browser APIs.
 const origin = 'https://hellxbone.github.io';
-const paths = new Set(['/api/vote', '/api/groups', '/api/notifications']);
+const paths = new Set(['/api/vote', '/api/groups', '/api/notifications', '/api/lightning', '/api/bonuses']);
 export async function withPagesCors(request, next) {
   const url = new URL(request.url);
   if (!paths.has(url.pathname) || request.headers.get('Origin') !== origin) return next();
