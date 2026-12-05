@@ -20,7 +20,7 @@ export async function assignment(group:string,now=new Date()){
  return row?{day,index:Number(row.question),nextAt:nextParisMidnight(now)}:null;
 }
 
-export async function groupSnapshot(group:{id:unknown,name:unknown,invite:unknown},player:string,now=new Date()){
+export async function groupSnapshot(group:{id:unknown,name:unknown,invite:unknown,owner:unknown},player:string,now=new Date()){
  const daily=await assignment(String(group.id),now);
  if(!daily)return null;
  const own=await env.DB!.prepare('SELECT choice FROM group_votes WHERE group_id=? AND day=? AND player=? AND question=?').bind(group.id,daily.day,player,daily.index).first();
@@ -29,5 +29,5 @@ export async function groupSnapshot(group:{id:unknown,name:unknown,invite:unknow
   WHERE m.group_id=? ORDER BY m.nickname COLLATE NOCASE`).bind(daily.day,daily.index,group.id).all();
  const counts=own?[0,0]:null;let answered=0;
  const members=rows.results.map(r=>{const voted=r.choice!==null;if(voted){answered++;if(counts)counts[Number(r.choice)]++}return {nickname:r.nickname,self:r.player===player,voted,choice:own&&voted?Number(r.choice):null}});
- return {group,day:daily.day,questionId:daily.index,question:questions[daily.index],nextAt:daily.nextAt,members,answered,counts,hasVoted:!!own,choice:own?Number(own.choice):null};
+ return {group:{id:group.id,name:group.name,invite:group.invite,isOwner:group.owner===player},day:daily.day,questionId:daily.index,question:questions[daily.index],nextAt:daily.nextAt,members,answered,counts,hasVoted:!!own,choice:own?Number(own.choice):null};
 }

@@ -25,6 +25,22 @@ d=await detail(bob,g.id);assert.equal(d.counts,null);assert.equal(d.members.find
 await cast(bob,g,1);d=await detail(bob,g.id);assert.deepEqual(d.counts,[1,1]);assert.equal(d.members.find(m=>m.nickname==='Alice').choice,0);assert.equal(d.members.some(m=>'player' in m),false);
 await cast(bob,g,0);assert.deepEqual((await detail(bob,g.id)).counts,[1,1]);await cast(alice,other,1);assert.deepEqual((await detail(alice,other.id)).counts,[0,1]);assert.deepEqual((await detail(alice,g.id)).counts,[1,1]);
 assert.equal((await post(eve,{action:'leave',group:g.id})).status,403);assert.equal((await post(bob,{action:'leave',group:g.id})).status,200);assert.equal((await get(bob,'&group='+g.id)).status,403);assert.equal((await detail(alice,g.id)).members.length,1);assert.equal((await post(bob,{action:'join',invite:g.invite,nickname:'Bob'})).status,200);assert.equal((await detail(bob,g.id)).hasVoted,true);
+// Only the creator can delete; all group data and invitations are removed.
+assert.equal((await detail(alice,g.id)).group.isOwner,true);
+assert.equal((await detail(bob,g.id)).group.isOwner,false);
+assert.equal('owner' in (await detail(bob,g.id)).group,false);
+for(const player of [bob,eve])assert.equal((await post(player,{action:'delete',group:g.id})).status,403);
+assert.equal((await detail(alice,g.id)).members.length,2);
+assert.equal((await post(alice,{action:'delete',group:'bad'})).status,400);
+assert.equal((await post(alice,{action:'delete',group:g.id})).status,200);
+for(const table of ['friend_groups','group_members','group_votes','group_questions'])assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${table==='friend_groups'?'id':'group_id'}=?`).get(g.id).n,0);
+assert.equal((await get(alice)).data.groups.length,1);
+assert.equal((await get(bob)).data.groups.length,0);
+assert.equal((await get(bob,'&invite='+g.invite)).status,404);
+assert.equal((await post(bob,{action:'join',invite:g.invite,nickname:'Bob'})).status,404);
+assert.equal((await post(bob,{action:'vote',group:g.id,choice:0})).status,403);
+assert.equal((await post(alice,{action:'delete',group:g.id})).status,404);
+assert.equal((await detail(alice,other.id)).hasVoted,true);
 // Same-day uniqueness, persistent refresh, and no reuse across 2000 days.
 const today=new Date('2027-01-01T12:00:00Z');let ids=new Set();for(let i=0;i<100;i++){const a=await assignment('group-test-'+i,today);assert.ok(a);assert.ok(!ids.has(a.index));ids.add(a.index);assert.equal((await assignment('group-test-'+i,today)).index,a.index)}
 ids=new Set();for(let i=0;i<2000;i++){const now=new Date(Date.UTC(2030,0,1+i,12));const a=await assignment('long-lived-group',now);assert.ok(a,'Expected an unused question at day '+i);assert.ok(!ids.has(a.index));ids.add(a.index)}assert.equal(ids.size,2000);assert.equal(await assignment('long-lived-group',new Date(Date.UTC(2030,0,2002,12))),null);

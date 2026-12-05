@@ -13,6 +13,7 @@ https://hellxbone.github.io/DILEMME-/
 - 2 000 dilemmes distincts ; un vote public par jour et un vote indépendant par groupe et par jour.
 - Résultats réels après le vote et compte à rebours jusqu’au lendemain.
 - Groupes nommés, pseudos et liens d’invitation.
+- Suppression définitive d’un groupe par son créateur après confirmation, avec effacement des membres et votes et invalidation de l’invitation.
 - Invitation par SMS préparé dans la messagerie du téléphone ; envoi confirmé par l’utilisateur.
 - Questions de groupe attribuées côté serveur, persistantes au rechargement, sans répétition dans le groupe et distinctes entre groupes le même jour.
 - Comparaison des réponses du groupe après son propre vote dans ce groupe.
