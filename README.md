@@ -10,6 +10,8 @@ https://hellxbone.github.io/DILEMME-/
 
 ## Fonctions
 
+L’accueil ouvre directement Mes groupes : groupes rejoints, création et invitation. L’onglet Public est séparé et sa question n’est chargée/réservée qu’à son ouverture. Les liens d’invitation restent directs ; le partage du dilemme public utilise `#public`. Le bouton Mes groupes revient toujours à la liste, même depuis le détail d’un groupe.
+
 - 2 000 dilemmes directs sur le quotidien : couple, amis, famille, vacances, repas, logement, argent, téléphone, habitudes et sorties. Les quinze exemples validés sont inclus. Le reste décline 397 dilemmes dans cinq contextes personnels pertinents, sans simulation de métier. Les deux options portent leur contexte : pas de longue situation à lire avant de choisir.
 - Catalogue v3 : `node scripts/build-catalogue.mjs` produit le fichier complet à partir de la matrice éditoriale ; les anciens textes ne sont plus servis.
 - Attribution aléatoire et persistante par groupe, en privilégiant les dilemmes de base encore jamais rencontrés avant leurs variantes. Les côtés A/B varient aussi, mais restent stables pendant la réponse.
