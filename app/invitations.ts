@@ -9,4 +9,3 @@ export function cleanInvitationUrl(value:string,hash=''){
  const u=new URL(value);u.searchParams.delete('join');u.hash=hash;
  return u.pathname+u.search+u.hash;
 }
-export function guestNickname(player:string){return 'Pote-'+player.slice(-6).toUpperCase()}

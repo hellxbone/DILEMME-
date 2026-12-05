@@ -1,12 +1,11 @@
 const fs=require('node:fs'),ts=require('typescript'),assert=require('node:assert/strict');
 const m={exports:{}};new Function('exports',ts.transpileModule(fs.readFileSync('app/invitations.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m.exports);
-const {invitationToken,invitationLink,cleanInvitationUrl,guestNickname}=m.exports;
+const {invitationToken,invitationLink,cleanInvitationUrl}=m.exports;
 const token=crypto.randomUUID()+crypto.randomUUID();
 const url=invitationLink(token);assert.ok(url.startsWith('https://hellxbone.github.io/DILEMME-/?join='));assert.equal(invitationToken(url),token);
 assert.equal(invitationToken('https://hellxbone.github.io/DILEMME-/#join='+token),token);assert.equal(invitationToken(' '+token+' '),token);
 for(const bad of ['','not-an-invite','https://example.test/?join=bad','https://example.test/#public'])assert.equal(invitationToken(bad),'');
 assert.equal(cleanInvitationUrl(url+'&v=123#public'),'/DILEMME-/?v=123');assert.equal(cleanInvitationUrl(url+'&v=123','public'),'/DILEMME-/?v=123#public');
-assert.match(guestNickname(crypto.randomUUID()),/^Pote-[A-Z0-9]{6}$/);
 const manifest=JSON.parse(fs.readFileSync('dist/pages/manifest.webmanifest','utf8'));for(const icon of manifest.icons){assert.ok(icon.src.startsWith('./mascot-'));assert.ok(fs.existsSync('dist/pages/'+icon.src.slice(2)))}assert.ok(manifest.icons.some(i=>i.purpose==='maskable'));
 assert.ok(fs.readFileSync('dist/pages/index.html','utf8').includes('mascot-icon-180-v1.png'));
-console.log('PASS direct query invitations, legacy hash links, token validation, invite cleanup, guest nickname, install icons and maskable manifest');
+console.log('PASS direct query invitations, legacy hash links, token validation, invite cleanup, install icons and maskable manifest');
