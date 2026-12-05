@@ -10,17 +10,16 @@ https://hellxbone.github.io/DILEMME-/
 
 ## Fonctions
 
-- 2 000 dilemmes distincts ; un vote public par jour et un vote indépendant par groupe et par jour.
-- Résultats réels après le vote et compte à rebours jusqu’au lendemain.
-- Groupes nommés, pseudos et liens d’invitation.
-- Suppression définitive d’un groupe par son créateur après confirmation, avec effacement des membres et votes et invalidation de l’invitation.
-- Invitation par SMS préparé dans la messagerie du téléphone ; envoi confirmé par l’utilisateur.
-- Questions de groupe attribuées côté serveur, persistantes au rechargement, sans répétition dans le groupe et distinctes entre groupes le même jour.
-- Comparaison des réponses du groupe après son propre vote dans ce groupe.
-- Si tous les inédits sont épuisés, une erreur explicite remplace le recyclage d’une ancienne question.
-- Catalogue reproductible : `node scripts/build-catalogue.mjs` ; 90 anciens identifiants conservés, puis paires uniques de choix rédigés dans 20 thèmes.
-- Historique et badges sur le navigateur.
-- Jingle de suspense original de 15 secondes, volume renforcé, pendant la réflexion (public et groupes). Arrêt au vote, au changement d’écran et en arrière-plan ; bouton son partagé. Si le navigateur bloque la lecture automatique, un bouton permet de lancer le jingle.
+- 2 000 dilemmes adultes contextualisés : 20 domaines, 400 situations et cinq décisions différentes par situation. Les alternatives sont écrites pour chaque domaine, sans combinaisons aléatoires de réponses sans rapport.
+- Catalogue v2 : `node scripts/build-catalogue.mjs` produit le fichier complet à partir de la matrice éditoriale ; les anciens textes ne sont plus servis.
+- Attribution aléatoire et persistante par groupe. Les côtés A/B varient aussi, mais restent stables pendant la réponse.
+- Historique serveur commun au public et à tous les groupes d'un joueur. Les questions sont réservées pour chaque membre actuel avant une nouvelle attribution. Quitter, recréer ou supprimer un groupe ne supprime pas cette mémoire.
+- Un dilemme commun aux membres d'un groupe. Lorsqu'un nouveau membre connaît déjà la question du jour, elle lui reste masquée ; il pourra participer au prochain inédit commun. Les invitations et la gestion du groupe restent accessibles.
+- Pas de recyclage lorsque les 2 000 questions, ou les inédits communs aux membres, sont épuisés.
+- À l'accueil, la question commune est privilégiée ; si elle a déjà été réservée à ce joueur dans un groupe, un autre inédit lui est attribué. Les résultats portent seulement sur la question affichée.
+- Un vote par contexte et par jour, avec contrôle du jour et de l'identifiant de la question. Les anciens votes restent dans leurs tables historiques et ne sont pas interprétés avec les nouveaux textes.
+- Groupes nommés, pseudos, invitation par SMS ou partage, suppression par le créateur après confirmation.
+- Interface compacte et jingle original plus sonore pendant la réflexion, avec bouton muet et arrêt en arrière-plan.
 
 ## Technologie
 
@@ -38,7 +37,9 @@ Node.js 24 recommandé. `npm ci`, puis `npm run dev`. Les détails de configurat
 
 ## Vérification
 
-`node scripts/tests/groups.cjs` : création, invitation, adhésion, protection des membres, confidentialité des choix, vote quotidien, départ et retour dans un groupe.
+`node scripts/tests/groups.cjs` : catalogue, confidentialité, votes, arrivée tardive, historique entre groupes et accueil, suppression sans remise à zéro, tirage et épuisement sur 2 000 jours.
+
+`node scripts/tests/jingle.cjs` : lecture, arrêt, mode muet et blocage de lecture automatique.
 
 ## Données
 

@@ -1,5 +1,6 @@
 import {env} from 'cloudflare:workers';
 import {groupSnapshot,assignment} from '../../group-daily';
+import {canonicalChoice} from '../../question-order';
 const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer'};
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers});
 const valid=(s:unknown)=>typeof s==='string'&&/^[-a-zA-Z0-9]{20,80}$/.test(s);
@@ -15,9 +16,11 @@ if(b.action==='vote'){
  if(!valid(b.group)||!await member(b.group,b.player))return reply({error:'Rejoins ce groupe avant de voter.'},403);
  if(![0,1].includes(b.choice))return reply({error:'Choix invalide'},400);
  const now=new Date(),daily=await assignment(b.group,now);
- if(!daily)return reply({error:'Aucun dilemme inédit disponible pour ce groupe aujourd’hui.'},409);
+ if(!daily)return reply({error:'Aucun dilemme inédit commun à tous les membres.'},409);
+ const seen=await env.DB!.prepare('SELECT context FROM dilemma_seen_v2 WHERE player=? AND question=?').bind(b.player,daily.index).first();
+ if(seen?.context!==daily.context)return reply({error:'Tu as déjà rencontré ce dilemme dans un autre groupe. Reviens demain.'},409);
  if(b.day!==daily.day||b.questionId!==daily.index)return reply({error:'La question a changé. Actualise le groupe avant de voter.'},409);
- await env.DB!.prepare('INSERT OR IGNORE INTO group_votes(group_id,day,player,question,choice) VALUES(?,?,?,?,?)').bind(b.group,daily.day,b.player,daily.index,b.choice).run();
+ await env.DB!.prepare('INSERT OR IGNORE INTO dilemma_votes_v2(context,day,player,question,choice) VALUES(?,?,?,?,?)').bind(b.group,daily.day,b.player,daily.index,canonicalChoice(b.choice,daily.index,daily.context)).run();
  const group=await env.DB!.prepare('SELECT id,name,invite,owner FROM friend_groups WHERE id=?').bind(b.group).first();
  return reply(await groupSnapshot(group as {id:unknown,name:unknown,invite:unknown,owner:unknown},b.player,now));
 }
@@ -29,7 +32,8 @@ if(b.action==='delete'){
  if(!g)return reply({error:'Groupe introuvable'},404);
  if(g.owner!==b.player)return reply({error:'Seul le créateur peut supprimer ce groupe.'},403);
  await env.DB!.batch([
-  ...['group_votes','group_questions','group_members'].map(table=>env.DB!.prepare(`DELETE FROM ${table} WHERE group_id=? AND EXISTS(SELECT 1 FROM friend_groups WHERE id=? AND owner=?)`).bind(b.group,b.group,b.player)),
+  ...['group_votes','group_questions','group_questions_v2','group_members'].map(table=>env.DB!.prepare(`DELETE FROM ${table} WHERE group_id=? AND EXISTS(SELECT 1 FROM friend_groups WHERE id=? AND owner=?)`).bind(b.group,b.group,b.player)),
+  env.DB!.prepare('DELETE FROM dilemma_votes_v2 WHERE context=? AND EXISTS(SELECT 1 FROM friend_groups WHERE id=? AND owner=?)').bind(b.group,b.group,b.player),
   env.DB!.prepare('DELETE FROM friend_groups WHERE id=? AND owner=?').bind(b.group,b.player)
  ]);
  return reply({ok:true});

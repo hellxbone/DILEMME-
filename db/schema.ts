@@ -11,3 +11,9 @@ export const pushSubscriptions=sqliteTable('push_subscriptions',{id:text('id').p
 export const questionBank=sqliteTable('question_bank',{id:integer('id').primaryKey()});
 export const groupQuestions=sqliteTable('group_questions',{groupId:text('group_id').notNull(),day:text('day').notNull(),question:integer('question').notNull()},t=>[primaryKey({columns:[t.groupId,t.day]}),uniqueIndex('group_question_never_repeated').on(t.groupId,t.question),uniqueIndex('different_group_question_today').on(t.day,t.question)]);
 export const groupVotes=sqliteTable('group_votes',{groupId:text('group_id').notNull(),day:text('day').notNull(),player:text('player').notNull(),question:integer('question').notNull(),choice:integer('choice').notNull()},t=>[primaryKey({columns:[t.groupId,t.day,t.player]})]);
+
+// A fresh catalogue uses separate records so old votes keep their original meaning.
+export const dilemmaSeen=sqliteTable('dilemma_seen_v2',{player:text('player').notNull(),question:integer('question').notNull(),context:text('context').notNull()},t=>[primaryKey({columns:[t.player,t.question]})]);
+export const groupQuestionsV2=sqliteTable('group_questions_v2',{groupId:text('group_id').notNull(),day:text('day').notNull(),question:integer('question').notNull()},t=>[primaryKey({columns:[t.groupId,t.day]}),uniqueIndex('v2_group_no_repeat').on(t.groupId,t.question),uniqueIndex('v2_group_unique_today').on(t.day,t.question)]);
+export const publicQuestionsV2=sqliteTable('public_questions_v2',{player:text('player').notNull(),day:text('day').notNull(),question:integer('question').notNull()},t=>[primaryKey({columns:[t.player,t.day]})]);
+export const dilemmaVotesV2=sqliteTable('dilemma_votes_v2',{context:text('context').notNull(),day:text('day').notNull(),player:text('player').notNull(),question:integer('question').notNull(),choice:integer('choice').notNull()},t=>[primaryKey({columns:[t.context,t.day,t.player]})]);
