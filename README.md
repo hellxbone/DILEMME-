@@ -43,6 +43,8 @@ Node.js 24 recommandé. `npm ci`, puis `npm run dev`. Les détails de configurat
 
 ## Données
 
+Le carnet visible dans Mon profil est automatiquement nettoyé des entrées des anciens catalogues à chaque ouverture. Les nouveaux choix sont étiquetés avec leur catalogue pour rester présents aux ouvertures suivantes. Le vote actuel peut être restauré depuis le serveur. Ce nettoyage ne touche ni l’identifiant du joueur, ni ses groupes, ni la mémoire serveur anti-répétition.
+
 L’identifiant aléatoire du navigateur sert de clé d’accès. Les groupes ne sont pas synchronisés entre appareils et effacer le stockage local fait perdre l’accès associé. Les liens d’invitation permettent de rejoindre les groupes : ils sont destinés aux copains invités.
 Les votes et noms de groupes ne sont pas inclus dans le dépôt. La publicité n’est pas encore activée.
 
