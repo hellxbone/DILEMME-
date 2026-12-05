@@ -38,6 +38,7 @@ assert.equal((await detail(alice,g.id)).group.isOwner,true);
 await cast(bob,g,0);assert.deepEqual((await detail(bob,g.id)).counts,[1,1]);
 await post(bob,{action:'leave',group:g.id});assert.equal((await get(bob,'&group='+g.id)).status,403);
 await post(bob,{action:'join',invite:g.invite,nickname:'Bob'});assert.equal((await detail(bob,g.id)).hasVoted,true);
+assert.equal((await post(bob,{action:'nickname',group:g.id,nickname:'Bobby Nouveau'})).status,200);assert.equal((await detail(bob,g.id)).members.find(m=>m.self).nickname,'Bobby Nouveau');assert.equal((await post(eve,{action:'nickname',group:g.id,nickname:'Eve'})).status,403);assert.equal((await post(bob,{action:'nickname',group:g.id,nickname:'X'})).status,400);
 // Public and private questions share a permanent personal exclusion history.
 const pubReq=p=>new Request('https://example.test/api/vote?player='+p);
 let pub=await (await vote.GET(pubReq(alice))).json();

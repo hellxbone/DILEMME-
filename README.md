@@ -65,3 +65,9 @@ Pour 15 éclairs, tout membre peut publier une question et deux choix dans son g
 Le crédit quotidien est unique en base ; publication et débit sont atomiques et les nouvelles tentatives utilisent une clé d'idempotence. Supprimer un groupe efface ses bonus et leurs votes, mais conserve les crédits déjà gagnés et le journal des dépenses. Les éclairs restent associés à l'identifiant du navigateur.
 
 Vérification : `node scripts/tests/lightning.cjs` (gain quotidien, votes invalides, contrôles d'accès, confidentialité, coût de 15, reprises, achats concurrents, expiration et suppression).
+
+## Invitations et mascotte
+
+Les nouveaux liens utilisent `?join=TOKEN` et conduisent directement au groupe : le navigateur rejoint avec son pseudo mémorisé ou un pseudo provisoire Pote-XXXXXX, modifiable dans le groupe. Les anciens liens `#join=TOKEN` continuent de fonctionner. Un membre déjà inscrit retrouve son groupe sans adhésion supplémentaire. Le jeton est retiré de l'adresse après l'ouverture ; le bouton Mes groupes revient bien à la liste. Les liens partagés pointent vers l'adresse GitHub Pages officielle.
+
+La mascotte fournie remplace le symbole du titre. Le manifeste propose des icônes PNG 192/512 et une icône maskable 512, avec une icône Apple 180 et un favicon 64. Les fichiers d'icône ont de nouveaux noms pour permettre leur renouvellement. Vérification des invitations et du manifeste : `node scripts/tests/invitations.cjs`.

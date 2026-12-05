@@ -11,7 +11,7 @@ await writeFile(resolve(outDir,'manifest.webmanifest'),JSON.stringify(manifest))
 await writeFile(resolve(outDir,'.nojekyll'),'');
 // Resolve notification links against the service worker scope, including the repository path.
 let sw=await readFile('public/sw.js','utf8');
-sw=sw.replaceAll("'/icon-192.png'","new URL('icon-192.png',self.registration.scope).href")
+sw=sw.replaceAll("'/mascot-icon-192-v1.png'","new URL('mascot-icon-192-v1.png',self.registration.scope).href")
 .replaceAll("url:'/'","url:self.registration.scope")
 .replaceAll("client.navigate('/')","client.navigate(self.registration.scope)")
 .replaceAll("self.clients.openWindow('/')","self.clients.openWindow(self.registration.scope)");

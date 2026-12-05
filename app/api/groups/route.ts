@@ -13,6 +13,7 @@ if(id){if(!valid(id)||!await member(id,player!))return reply({error:'Rejoins ce 
 const rows=await env.DB!.prepare('SELECT g.id,g.name,(SELECT COUNT(*) FROM group_members m WHERE m.group_id=g.id) AS members FROM friend_groups g JOIN group_members own ON own.group_id=g.id WHERE own.player=? ORDER BY g.name COLLATE NOCASE').bind(player).all();return reply({groups:rows.results})
 }catch{return reply({error:'Impossible de charger les groupes. Réessaie.'},503)}}
 export async function POST(req:Request){try{const b:any=await req.json();if(!valid(b.player))return reply({error:'Identifiant invalide'},400);const nickname=clean(b.nickname,24);if(['create','join'].includes(b.action)&&(nickname.length<2||nickname.length>24))return reply({error:'Choisis un pseudo de 2 à 24 caractères.'},400);
+if(b.action==='nickname'){if(!valid(b.group)||!await member(b.group,b.player))return reply({error:'Groupe introuvable'},403);if(nickname.length<2||nickname.length>24)return reply({error:'Choisis un pseudo de 2 à 24 caractères.'},400);await env.DB!.prepare('UPDATE group_members SET nickname=? WHERE group_id=? AND player=?').bind(nickname,b.group,b.player).run();return reply({ok:true})}
 if(b.action==='vote'){
  if(!valid(b.group)||!await member(b.group,b.player))return reply({error:'Rejoins ce groupe avant de voter.'},403);
  if(![0,1].includes(b.choice))return reply({error:'Choix invalide'},400);
