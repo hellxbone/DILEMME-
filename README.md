@@ -20,6 +20,7 @@ https://hellxbone.github.io/DILEMME-/
 - Si tous les inédits sont épuisés, une erreur explicite remplace le recyclage d’une ancienne question.
 - Catalogue reproductible : `node scripts/build-catalogue.mjs` ; 90 anciens identifiants conservés, puis paires uniques de choix rédigés dans 20 thèmes.
 - Historique et badges sur le navigateur.
+- Jingle de suspense original de 15 secondes, volume renforcé, pendant la réflexion (public et groupes). Arrêt au vote, au changement d’écran et en arrière-plan ; bouton son partagé. Si le navigateur bloque la lecture automatique, un bouton permet de lancer le jingle.
 
 ## Technologie
 
